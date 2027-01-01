@@ -42,4 +42,29 @@ def Table.getValue (t : Table) (row : Row) (name : String) : Except String Value
 #guard (({ columns := ["id", "name"], rows := [] } : Table).getValue
   [.int 1, .str "Ana"] "name").toOption == some (Value.str "Ana")
 
+
+
+/-- A small table used in checks and examples. -/
+def sampleUsers : Table where
+  columns := ["id", "name", "age", "active"]
+  rows := [
+    [.int 1, .str "Maria",  .int 22, .bool true],
+    [.int 2, .str "Andrei", .int 17, .bool false],
+    [.int 3, .str "Ioana",  .int 20, .bool true],
+    [.int 4, .str "Andrei", .int 25, .bool true]
+  ]
+
+/-- A database containing only the `users` table. -/
+def sampleDb : Database := [("users", sampleUsers)]
+
+#guard sampleUsers.wellFormed
+#guard (sampleUsers.columnIndex "age").toOption == some 2
+#guard (sampleUsers.columnIndex "email").toOption == none
+#guard sampleDb.lookup "users" == some sampleUsers
+#guard (sampleDb.lookup "orders").isNone
+
+-- Reading one column from every row, as `SELECT name` will do.
+#guard (sampleUsers.rows.mapM (sampleUsers.getValue · "name")).toOption
+  == some [Value.str "Maria", Value.str "Andrei", Value.str "Ioana", Value.str "Andrei"]
+
 end MiniSQL
