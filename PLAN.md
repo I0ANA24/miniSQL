@@ -30,7 +30,7 @@ Each feature is a branch, and each task is a commit.
 
 **Objective:** represent the data being queried.
 
-- [ ] Define `Value`, with equality and printing.
+- [x] Define `Value`, with equality and printing.
 - [ ] Define `Row`, `Table` and `Database` (table name → table).
 - [ ] Write column lookup, which fails if the column is missing.
 - [ ] Write value comparison, which rejects mixed types such as `3 < "abc"`.
