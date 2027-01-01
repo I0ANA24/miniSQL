@@ -33,7 +33,7 @@ Each feature is a branch, and each task is a commit.
 - [x] Define `Value`, with equality and printing.
 - [x] Define `Row`, `Table` and `Database` (table name → table).
 - [x] Write column lookup, which fails if the column is missing.
-- [ ] Write value comparison, which rejects mixed types such as `3 < "abc"`.
+- [x] Write value comparison, which rejects mixed types such as `3 < "abc"`.
 - [ ] Add a small `users` table and `#guard` checks.
 
 ### 3. `feature/abstract-syntax`
