@@ -40,10 +40,10 @@ Each feature is a branch, and each task is a commit.
 
 **Objective:** describe queries as trees (**required by the brief**).
 
-- [ ] Define `Expr`: a literal or a column.
-- [ ] Define `Cond`: comparisons, `AND`, `OR`, `NOT`.
-- [ ] Define `Query`: selected columns, table, optional condition, optional ordering.
-- [ ] Write 4-5 example queries by hand as ASTs.
+- [x] Define `Expr`: a literal or a column.
+- [x] Define `Cond`: comparisons, `AND`, `OR`, `NOT`.
+- [x] Define `Query`: selected columns, table, optional condition, optional ordering.
+- [x] Write 4-5 example queries by hand as ASTs.
 
 ### 4. `feature/semantics`
 
