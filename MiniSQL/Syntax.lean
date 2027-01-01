@@ -59,4 +59,49 @@ deriving DecidableEq, Repr
 #guard ({ column := "age" } : OrderBy).direction == Direction.asc
 #guard ({ select := .all, table := "users" } : Query).filter == none
 
+/-! Example queries, written by hand. They are reused to check the evaluator and the parser. -/
+
+/-- `SELECT * FROM users` -/
+def queryAll : Query where
+  select := .all
+  table  := "users"
+
+/-- `SELECT name FROM users WHERE age > 18 AND active = true` -/
+def queryActiveAdults : Query where
+  select := .cols ["name"]
+  table  := "users"
+  filter := some (.and
+    (.cmp .gt (.col "age") (.lit (.int 18)))
+    (.cmp .eq (.col "active") (.lit (.bool true))))
+
+/-- `SELECT name FROM users WHERE NOT name = 'Andrei' ORDER BY age DESC` -/
+def queryNotAndrei : Query where
+  select  := .cols ["name"]
+  table   := "users"
+  filter  := some (.not (.cmp .eq (.col "name") (.lit (.str "Andrei"))))
+  orderBy := some { column := "age", direction := .desc }
+
+/-- `SELECT name FROM users WHERE age < 18 OR name = 'Maria' AND active = true` -/
+def queryOrAnd : Query where
+  select := .cols ["name"]
+  table  := "users"
+  filter := some (.or
+    (.cmp .lt (.col "age") (.lit (.int 18)))
+    (.and
+      (.cmp .eq (.col "name") (.lit (.str "Maria")))
+      (.cmp .eq (.col "active") (.lit (.bool true)))))
+
+/-- `SELECT name FROM users WHERE (age < 18 OR name = 'Maria') AND active = true` -/
+def queryGrouped : Query where
+  select := .cols ["name"]
+  table  := "users"
+  filter := some (.and
+    (.or
+      (.cmp .lt (.col "age") (.lit (.int 18)))
+      (.cmp .eq (.col "name") (.lit (.str "Maria"))))
+    (.cmp .eq (.col "active") (.lit (.bool true))))
+
+-- Parentheses are not stored, but they change the shape of the tree.
+#guard queryOrAnd != queryGrouped
+
 end MiniSQL
