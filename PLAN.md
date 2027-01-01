@@ -42,7 +42,7 @@ Each feature is a branch, and each task is a commit.
 
 - [x] Define `Expr`: a literal or a column.
 - [x] Define `Cond`: comparisons, `AND`, `OR`, `NOT`.
-- [ ] Define `Query`: selected columns, table, optional condition, optional ordering.
+- [x] Define `Query`: selected columns, table, optional condition, optional ordering.
 - [ ] Write 4-5 example queries by hand as ASTs.
 
 ### 4. `feature/semantics`

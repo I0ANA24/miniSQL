@@ -30,4 +30,33 @@ deriving DecidableEq, Repr
 #guard Cond.not (.cmp .lt (.col "age") (.lit (.int 18)))
   != Cond.cmp .ge (.col "age") (.lit (.int 18))
 
+/-- What `SELECT` keeps: every column (`*`), or the named ones in the given order. -/
+inductive Projection where
+  | all  : Projection
+  | cols : List String → Projection
+deriving DecidableEq, Repr
+
+/-- Sorting direction: `ASC` or `DESC`. -/
+inductive Direction where
+  | asc | desc
+deriving DecidableEq, Repr
+
+/-- An `ORDER BY` clause. The direction is ascending unless stated. -/
+structure OrderBy where
+  column    : String
+  direction : Direction := .asc
+deriving DecidableEq, Repr
+
+/-- A query: `SELECT select FROM table [WHERE filter] [ORDER BY orderBy]`. -/
+structure Query where
+  select  : Projection
+  table   : String
+  filter  : Option Cond := none
+  orderBy : Option OrderBy := none
+deriving DecidableEq, Repr
+
+#guard Projection.all != Projection.cols []
+#guard ({ column := "age" } : OrderBy).direction == Direction.asc
+#guard ({ select := .all, table := "users" } : Query).filter == none
+
 end MiniSQL
