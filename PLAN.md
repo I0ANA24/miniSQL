@@ -22,8 +22,8 @@ Each feature is a branch, and each task is a commit.
 
 **Objective:** a project that builds.
 
-- [ ] Commit `.gitignore`, adding `.lake/`.
-- [ ] Initialise the Lake project with a library and an executable.
+- [x] Commit `.gitignore`, adding `.lake/`.
+- [x] Initialise the Lake project with a library and an executable.
 - [ ] Create the module structure: `Value`, `Table`, `Syntax`, `Semantics`, `Parser`, `Csv`.
 
 ### 2. `feature/data-model`

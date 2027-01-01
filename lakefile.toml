@@ -1,0 +1,10 @@
+name = "MiniSQL"
+version = "0.1.0"
+defaultTargets = ["minisql"]
+
+[[lean_lib]]
+name = "MiniSQL"
+
+[[lean_exe]]
+name = "minisql"
+root = "Main"
