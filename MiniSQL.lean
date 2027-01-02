@@ -7,3 +7,4 @@ import MiniSQL.Semantics
 import MiniSQL.Parser
 import MiniSQL.Csv
 import MiniSQL.Run
+import MiniSQL.Proofs
