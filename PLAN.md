@@ -62,12 +62,12 @@ Sorting before projecting allows ordering by a column that is not displayed. Unl
 
 **Objective:** turn text into an AST.
 
-- [ ] Write the grammar, with precedence `NOT` > `AND` > `OR`.
-- [ ] Define a `Token` type and the tokenizer, including quoted strings.
-- [ ] Write the parser helpers (`expect`, etc.).
-- [ ] Parse expressions and comparisons.
-- [ ] Parse conditions with precedence and parentheses.
-- [ ] Parse full queries and reject leftover tokens.
+- [x] Write the grammar, with precedence `NOT` > `AND` > `OR`.
+- [x] Define a `Token` type and the tokenizer, including quoted strings.
+- [x] Write the parser helpers (`expect`, etc.).
+- [x] Parse expressions and comparisons.
+- [x] Parse conditions with precedence and parentheses.
+- [x] Parse full queries and reject leftover tokens.
 
 The course tokenizer silently skips unknown characters. This one should report an error.
 
