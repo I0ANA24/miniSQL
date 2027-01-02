@@ -114,10 +114,10 @@ The course tokenizer silently skips unknown characters. This one should report a
 
 **Objective:** the documentation, which the brief marks as **mandatory**.
 
-- [ ] Concrete syntax (grammar) and abstract syntax.
-- [ ] Semantic rules, one equation per construct.
-- [ ] How to run it, with examples.
-- [ ] Design decisions and limitations.
+- [x] Concrete syntax (grammar) and abstract syntax.
+- [x] Semantic rules, one equation per construct.
+- [x] How to run it, with examples.
+- [x] Design decisions and limitations.
 
 ### Bonus: `feature/group-by`
 
