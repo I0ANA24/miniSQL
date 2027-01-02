@@ -109,11 +109,34 @@ def Table.sortRows (t : Table) (o : OrderBy) : Except String Table := do
     >>= (·.project (.cols ["id"]))).toOption
   == some ({ columns := ["id"], rows := [[.int 1], [.int 3], [.int 2], [.int 4]] } : Table)
 
+def Database.findTable (db : Database) (name : String) : Except String Table :=
+  match db.lookup name with
+  | some t => .ok t
+  | none   => .error s!"unknown table '{name}'"
+
+-- Put the table name in front of every column: `id` becomes `users.id`.
+def Table.qualify (t : Table) (name : String) : Table :=
+  { t with columns := t.columns.map (fun c => name ++ "." ++ c) }
+
+-- Every row of `a` paired with every row of `b`.
+def Table.cross (a b : Table) : Table where
+  columns := a.columns ++ b.columns
+  rows := a.rows.flatMap (fun r => b.rows.map (fun s => r ++ s))
+
+#guard (sampleUsers.cross sampleOrders).rows.length == 12
+
+-- `FROM` and `JOIN`: a cross product, then a filter.
+def Query.source (q : Query) (db : Database) : Except String Table := do
+  let left ← db.findTable q.table
+  match q.join with
+  | none => return left
+  | some j =>
+    let right ← db.findTable j.table
+    ((left.qualify q.table).cross (right.qualify j.table)).filterRows j.cond
+
 -- Sorting comes before `SELECT`, so a query can sort by a column it does not show.
 def Query.eval (q : Query) (db : Database) : Except String Table := do
-  let source ← match db.lookup q.table with
-    | some t => .ok t
-    | none   => .error s!"unknown table '{q.table}'"
+  let source ← q.source db
   let filtered ← match q.filter with
     | some c => source.filterRows c
     | none   => .ok source
@@ -131,6 +154,13 @@ def Query.eval (q : Query) (db : Database) : Except String Table := do
   == some ({ columns := ["name"], rows := [[.str "Maria"], [.str "Andrei"]] } : Table)
 #guard (queryGrouped.eval sampleDb).toOption
   == some ({ columns := ["name"], rows := [[.str "Maria"]] } : Table)
-#guard (Query.eval { select := .all, table := "orders" } sampleDb).toOption == none
+#guard (queryJoin.eval sampleDb).toOption
+  == some ({ columns := ["name", "product"], rows := [
+    [.str "Maria", .str "Laptop"],
+    [.str "Maria", .str "Mouse"],
+    [.str "Ioana", .str "Phone"]] } : Table)
+-- After the JOIN, `id` could be `users.id` or `orders.id`.
+#guard (Query.eval { queryJoin with select := .cols ["id"] } sampleDb).toOption == none
+#guard (Query.eval { select := .all, table := "products" } sampleDb).toOption == none
 
 end MiniSQL

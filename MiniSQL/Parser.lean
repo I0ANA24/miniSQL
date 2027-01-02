@@ -3,7 +3,7 @@ import MiniSQL.Syntax
 /-! From query text to abstract syntax: text → tokens → `Query`.
 
 ```text
-query ::= SELECT names FROM name [WHERE cond] [ORDER BY name [ASC | DESC]]
+query ::= SELECT names FROM name [JOIN name ON cond] [WHERE cond] [ORDER BY name [ASC | DESC]]
 names ::= * | name {, name}
 cond  ::= conj [OR cond]
 conj  ::= neg [AND conj]
@@ -30,7 +30,8 @@ def Token.describe : Token → String
   | .sym s     => s
 
 def keywords : List String :=
-  ["SELECT", "FROM", "WHERE", "ORDER", "BY", "ASC", "DESC", "AND", "OR", "NOT", "TRUE", "FALSE"]
+  ["SELECT", "FROM", "WHERE", "ORDER", "BY", "ASC", "DESC", "AND", "OR", "NOT", "TRUE", "FALSE",
+   "JOIN", "ON"]
 
 -- Keywords can be written in any letter case.
 def wordToken (word : String) : Token :=
@@ -62,7 +63,7 @@ def nextToken (c : Char) (rest : List Char) : Except String (Token × List Char)
       let (n, rest) := readNat rest
       .ok (.int (-(n : Int)), rest)
     else if c.isAlpha then
-      let (word, rest) := (c :: rest).span (fun c => c.isAlphanum || c == '_')
+      let (word, rest) := (c :: rest).span (fun c => c.isAlphanum || c == '_' || c == '.')
       .ok (wordToken (String.ofList word), rest)
     else
       .error s!"unexpected character '{c}'"
@@ -165,6 +166,14 @@ def parseProjection : Parser Projection
     let (names, rest) ← parseNames toks
     return (.cols names, rest)
 
+def parseJoin : Parser (Option Join)
+  | .keyword "JOIN" :: rest => do
+    let (name, rest) ← parseName rest
+    let (_, rest)    ← expect (.keyword "ON") rest
+    let (c, rest)    ← parseCond rest
+    return (some { table := name, cond := c }, rest)
+  | toks => .ok (none, toks)
+
 def parseWhere : Parser (Option Cond)
   | .keyword "WHERE" :: rest => do
     let (c, rest) ← parseCond rest
@@ -186,9 +195,10 @@ def parseQuery : Parser Query := fun toks => do
   let (proj, rest)  ← parseProjection rest
   let (_, rest)     ← expect (.keyword "FROM") rest
   let (name, rest)  ← parseName rest
+  let (join, rest)  ← parseJoin rest
   let (cond, rest)  ← parseWhere rest
   let (order, rest) ← parseOrderBy rest
-  return ({ select := proj, table := name, filter := cond, orderBy := order }, rest)
+  return ({ select := proj, table := name, join := join, filter := cond, orderBy := order }, rest)
 
 def parse (input : String) : Except String Query := do
   let toks ← tokenize input
@@ -209,6 +219,8 @@ def parse (input : String) : Except String Query := do
 #guard (parse
     "SELECT name FROM users WHERE (age < 18 OR name = 'Maria') AND active = true").toOption
   == some queryGrouped
+#guard (parse "SELECT name, product FROM users JOIN orders ON users.id = user_id").toOption
+  == some queryJoin
 #guard (parse "SELECT name users").toOption == none
 #guard (parse "SELECT * FROM users LIMIT 5").toOption == none
 

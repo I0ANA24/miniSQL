@@ -24,11 +24,16 @@ def Table.wellFormed (t : Table) : Bool :=
 #guard !({ columns := ["id", "name"], rows := [[.int 1]] } : Table).wellFormed
 
 
--- The position of a column, or an error if the table does not have it
+-- After a JOIN, the column `users.id` can also be called just `id`.
+def sameColumn (name column : String) : Bool :=
+  column == name || column.endsWith ("." ++ name)
+
+-- The position of a column, or an error if the name matches no column or several
 def Table.columnIndex (t : Table) (name : String) : Except String Nat :=
-  match t.columns.idxOf? name with
-  | some i => .ok i
-  | none   => .error s!"unknown column '{name}'"
+  match (List.range t.columns.length).filter (fun i => sameColumn name t.columns[i]!) with
+  | [i] => .ok i
+  | []  => .error s!"unknown column '{name}'"
+  | _   => .error s!"ambiguous column '{name}'"
 
 -- The value a row holds in the named column
 def Table.getValue (t : Table) (row : Row) (name : String) : Except String Value := do
@@ -41,6 +46,10 @@ def Table.getValue (t : Table) (row : Row) (name : String) : Except String Value
 #guard (({ columns := ["id", "name"], rows := [] } : Table).columnIndex "age").toOption == none
 #guard (({ columns := ["id", "name"], rows := [] } : Table).getValue
   [.int 1, .str "Ana"] "name").toOption == some (Value.str "Ana")
+#guard (({ columns := ["users.id", "orders.id", "orders.product"], rows := [] } : Table).columnIndex
+  "product").toOption == some 2
+#guard (({ columns := ["users.id", "orders.id"], rows := [] } : Table).columnIndex
+  "id").toOption == none
 
 
 
@@ -54,14 +63,21 @@ def sampleUsers : Table where
     [.int 4, .str "Andrei", .int 25, .bool true]
   ]
 
-/-- A database containing only the `users` table. -/
-def sampleDb : Database := [("users", sampleUsers)]
+def sampleOrders : Table where
+  columns := ["id", "user_id", "product"]
+  rows := [
+    [.int 1, .int 1, .str "Laptop"],
+    [.int 2, .int 3, .str "Phone"],
+    [.int 3, .int 1, .str "Mouse"]
+  ]
+
+def sampleDb : Database := [("users", sampleUsers), ("orders", sampleOrders)]
 
 #guard sampleUsers.wellFormed
 #guard (sampleUsers.columnIndex "age").toOption == some 2
 #guard (sampleUsers.columnIndex "email").toOption == none
 #guard sampleDb.lookup "users" == some sampleUsers
-#guard (sampleDb.lookup "orders").isNone
+#guard (sampleDb.lookup "products").isNone
 
 -- Reading one column from every row, as `SELECT name` will do.
 #guard (sampleUsers.rows.mapM (sampleUsers.getValue · "name")).toOption

@@ -40,10 +40,17 @@ structure OrderBy where
   direction : Direction := .asc
 deriving DecidableEq, Repr
 
-/-- A query: `SELECT select FROM table [WHERE filter] [ORDER BY orderBy]`. -/
+/-- A `JOIN table ON cond` clause. -/
+structure Join where
+  table : String
+  cond  : Cond
+deriving DecidableEq, Repr
+
+/-- A query: `SELECT select FROM table [JOIN join] [WHERE filter] [ORDER BY orderBy]`. -/
 structure Query where
   select  : Projection
   table   : String
+  join    : Option Join := none
   filter  : Option Cond := none
   orderBy : Option OrderBy := none
 deriving DecidableEq, Repr
@@ -89,6 +96,12 @@ def queryGrouped : Query where
       (.cmp .lt (.col "age") (.lit (.int 18)))
       (.cmp .eq (.col "name") (.lit (.str "Maria"))))
     (.cmp .eq (.col "active") (.lit (.bool true))))
+
+/-- `SELECT name, product FROM users JOIN orders ON users.id = user_id` -/
+def queryJoin : Query where
+  select := .cols ["name", "product"]
+  table  := "users"
+  join   := some { table := "orders", cond := .cmp .eq (.col "users.id") (.col "user_id") }
 
 -- Parentheses are not stored, but they change the shape of the tree.
 #guard queryOrAnd != queryGrouped
