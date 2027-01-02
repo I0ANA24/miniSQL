@@ -75,10 +75,10 @@ The course tokenizer silently skips unknown characters. This one should report a
 
 **Objective:** run queries on real files (**required by the brief**).
 
-- [ ] Parse CSV text into a header and rows.
-- [ ] Infer column types: all integers → `Int`, all `true`/`false` → `Bool`, otherwise `String`.
-- [ ] Pretty-print tables.
-- [ ] Load CSV files and run a query from the command line.
+- [x] Parse CSV text into a header and rows.
+- [x] Infer column types: all integers → `Int`, all `true`/`false` → `Bool`, otherwise `String`.
+- [x] Pretty-print tables.
+- [x] Load CSV files and run a query from the command line.
 - [ ] Optional: an interactive prompt.
 
 **Milestone:** a working Mini-SQL. Everything after this builds on it.

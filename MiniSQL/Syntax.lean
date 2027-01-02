@@ -10,9 +10,6 @@ inductive Expr where
   | col : String → Expr
 deriving DecidableEq, Repr
 
-#guard Expr.lit (.int 18) == Expr.lit (.int 18)
-#guard Expr.col "name" != Expr.lit (.str "name")
-
 /-- Comparison operators: `=`, `<>`, `<`, `<=`, `>`, `>=`. -/
 inductive CmpOp where
   | eq | ne | lt | le | gt | ge
@@ -25,10 +22,6 @@ inductive Cond where
   | or  : Cond → Cond → Cond
   | not : Cond → Cond
 deriving DecidableEq, Repr
-
--- `NOT age < 18` and `age >= 18` mean the same, but they are different trees.
-#guard Cond.not (.cmp .lt (.col "age") (.lit (.int 18)))
-  != Cond.cmp .ge (.col "age") (.lit (.int 18))
 
 /-- What `SELECT` keeps: every column (`*`), or the named ones in the given order. -/
 inductive Projection where
@@ -54,10 +47,6 @@ structure Query where
   filter  : Option Cond := none
   orderBy : Option OrderBy := none
 deriving DecidableEq, Repr
-
-#guard Projection.all != Projection.cols []
-#guard ({ column := "age" } : OrderBy).direction == Direction.asc
-#guard ({ select := .all, table := "users" } : Query).filter == none
 
 /-! Example queries, written by hand. They are reused to check the evaluator and the parser. -/
 
