@@ -96,11 +96,11 @@ The course tokenizer silently skips unknown characters. This one should report a
 
 **Objective:** compare results with expected output (**required by the brief**).
 
-- [ ] Create realistic CSVs, such as students, courses and enrolments.
-- [ ] Write a runner that compares actual and expected results.
-- [ ] Add success cases for every feature.
-- [ ] Add error cases: bad syntax, unknown column, type mismatch.
-- [ ] Add 4-5 non-trivial example queries.
+- [x] Create realistic CSVs, such as students, courses and enrolments.
+- [x] Write a runner that compares actual and expected results.
+- [x] Add success cases for every feature.
+- [x] Add error cases: bad syntax, unknown column, type mismatch.
+- [x] Add 4-5 non-trivial example queries.
 
 ### 9. `feature/proofs` (optional, but a strong addition)
 
