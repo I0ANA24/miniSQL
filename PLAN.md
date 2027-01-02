@@ -87,10 +87,10 @@ The course tokenizer silently skips unknown characters. This one should report a
 
 **Objective:** query two tables.
 
-- [ ] Support qualified names (`users.id`) and detect ambiguous ones.
-- [ ] Extend the AST with `JOIN ... ON ...`.
-- [ ] Implement it as a cross product followed by a filter.
-- [ ] Extend the parser.
+- [x] Support qualified names (`users.id`) and detect ambiguous ones.
+- [x] Extend the AST with `JOIN ... ON ...`.
+- [x] Implement it as a cross product followed by a filter.
+- [x] Extend the parser.
 
 ### 8. `feature/tests-and-examples`
 
