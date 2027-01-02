@@ -69,4 +69,20 @@ def Cond.eval (c : Cond) (t : Table) (row : Row) : Except String Bool :=
 #guard (Cond.eval (.or (.cmp .eq (.lit (.int 1)) (.lit (.int 1)))
     (.cmp .lt (.lit (.int 3)) (.lit (.str "abc")))) sampleUsers []).toOption == none
 
+/-- `WHERE`: keep the rows on which the condition is true, in their original order. -/
+def Table.filterRows (t : Table) (c : Cond) : Except String Table := do
+  let kept ← t.rows.filterM (c.eval t)
+  return { t with rows := kept }
+
+-- `WHERE name = 'Andrei'` keeps whole rows, in order.
+#guard (sampleUsers.filterRows (.cmp .eq (.col "name") (.lit (.str "Andrei")))).toOption
+  == some ({ sampleUsers with rows := [
+    [.int 2, .str "Andrei", .int 17, .bool false],
+    [.int 4, .str "Andrei", .int 25, .bool true]] } : Table)
+-- `WHERE age > 100` keeps no rows, which is not an error.
+#guard (sampleUsers.filterRows (.cmp .gt (.col "age") (.lit (.int 100)))).toOption
+  == some ({ sampleUsers with rows := [] } : Table)
+-- `WHERE email = 'x'` names an unknown column.
+#guard (sampleUsers.filterRows (.cmp .eq (.col "email") (.lit (.str "x")))).toOption == none
+
 end MiniSQL

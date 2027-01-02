@@ -51,7 +51,7 @@ Each feature is a branch, and each task is a commit.
 
 - [x] Evaluate `Expr` on a row.
 - [x] Evaluate `Cond` on a row.
-- [ ] Implement `WHERE` (filter rows).
+- [x] Implement `WHERE` (filter rows).
 - [ ] Implement `SELECT` (keep columns, including `*`).
 - [ ] Implement `ORDER BY` with `ASC`/`DESC`.
 - [ ] Combine them: `FROM → WHERE → ORDER BY → SELECT`.
