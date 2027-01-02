@@ -49,8 +49,8 @@ Each feature is a branch, and each task is a commit.
 
 **Objective:** give each query its meaning, a function from database to table (**required by the brief**).
 
-- [ ] Evaluate `Expr` on a row.
-- [ ] Evaluate `Cond` on a row.
+- [x] Evaluate `Expr` on a row.
+- [x] Evaluate `Cond` on a row.
 - [ ] Implement `WHERE` (filter rows).
 - [ ] Implement `SELECT` (keep columns, including `*`).
 - [ ] Implement `ORDER BY` with `ASC`/`DESC`.
