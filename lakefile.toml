@@ -1,6 +1,7 @@
 name = "MiniSQL"
 version = "0.1.0"
 defaultTargets = ["minisql"]
+testDriver = "tests"
 
 [[lean_lib]]
 name = "MiniSQL"
@@ -8,3 +9,7 @@ name = "MiniSQL"
 [[lean_exe]]
 name = "minisql"
 root = "Main"
+
+[[lean_exe]]
+name = "tests"
+root = "Tests"
