@@ -49,12 +49,12 @@ Each feature is a branch, and each task is a commit.
 
 **Objective:** give each query its meaning, a function from database to table (**required by the brief**).
 
-- [ ] Evaluate `Expr` on a row.
-- [ ] Evaluate `Cond` on a row.
-- [ ] Implement `WHERE` (filter rows).
-- [ ] Implement `SELECT` (keep columns, including `*`).
-- [ ] Implement `ORDER BY` with `ASC`/`DESC`.
-- [ ] Combine them: `FROM → WHERE → ORDER BY → SELECT`.
+- [x] Evaluate `Expr` on a row.
+- [x] Evaluate `Cond` on a row.
+- [x] Implement `WHERE` (filter rows).
+- [x] Implement `SELECT` (keep columns, including `*`).
+- [x] Implement `ORDER BY` with `ASC`/`DESC`.
+- [x] Combine them: `FROM → WHERE → ORDER BY → SELECT`.
 
 Sorting before projecting allows ordering by a column that is not displayed. Unlike IMP, there are no loops, so `partial` should not be needed here.
 
